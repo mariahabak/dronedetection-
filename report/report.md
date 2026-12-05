@@ -170,8 +170,6 @@ Everything runs from one JSON config per experiment (`configs/`), with fixed see
 
 **Declared external parts:** `torchvision` provides ResNet-18 with ImageNet weights (`IMAGENET1K_V1`), used for the classifier and for the scene features. The final layer, the training loop, the augmentation, the test degradations, the split and Grad-CAM are our own. Grad-CAM follows Selvaraju et al. (2017).
 
-**Use of AI tools:** [TODO: describe according to the course rules]
-
 ## References
 
 - A. Srivastav, A. Shandilya, R. Datta, K. Yemets et al. *Segmented Dataset Based on YOLOv7 for Drone vs. Bird Identification for Deep and Machine Learning Algorithms*, version 5. Mendeley Data, 2023. doi:10.17632/6ghdz52pd7.5. Article: *Data in Brief* 50 (2023) 109355.
