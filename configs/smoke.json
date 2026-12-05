@@ -1,0 +1,31 @@
+{
+  "name": "smoke",
+  "data_dir": "data/processed",
+  "results_dir": "results",
+  "seeds": [0],
+  "device": "auto",
+  "input_size": 64,
+  "batch_size": 32,
+  "eval_batch_size": 64,
+  "num_workers": 0,
+  "resume": false,
+  "test_seed": 1234,
+  "max_crops_per_split": 120,
+  "sizes": ["full", 32, 16],
+  "real_small_bins": [[8, 16], [16, 24], [24, 32], [32, 48]],
+  "test_degradations": [
+    {"name": "bicubic_jpeg", "type": "bicubic_jpeg", "jpeg_quality": 50},
+    {"name": "lanczos_shot_noise", "type": "lanczos_shot_noise", "photons": 60.0}
+  ],
+  "models": [
+    {"name": "majority", "kind": "majority"},
+    {"name": "small_cnn", "kind": "neural", "architecture": {"type": "small_cnn"},
+     "training": {"epochs": 1, "learning_rate": 0.001, "weight_decay": 0.0001}},
+    {"name": "resnet18_distance", "kind": "neural", "architecture": {"type": "resnet18", "pretrained": false},
+     "training": {"epochs": 1, "learning_rate": 0.0003, "weight_decay": 0.0001},
+     "augmentation": {"type": "distance", "probability": 0.5}}
+  ],
+  "goal": {"augmented": "resnet18_distance", "plain": "small_cnn", "small_sizes": ["16"]},
+  "analysis": {"models": ["resnet18_distance"], "seed": 0, "n_wrong": 5,
+               "cases": [["bicubic_jpeg", "full"], ["bicubic_jpeg", "16"]]}
+}

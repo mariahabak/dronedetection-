@@ -1,0 +1,37 @@
+{
+  "training_augmentations": {
+    "majority": null,
+    "small_cnn": null,
+    "resnet18_plain": null,
+    "resnet18_distance": {
+      "type": "distance",
+      "probability": 0.5,
+      "min_object_px": 12,
+      "max_object_px": 64,
+      "margin": 0.15,
+      "blur_sigma": [
+        0.3,
+        1.0
+      ],
+      "noise_std": [
+        0.0,
+        0.04
+      ]
+    }
+  },
+  "test_degradations": [
+    {
+      "name": "bicubic_jpeg",
+      "type": "bicubic_jpeg",
+      "jpeg_quality": 50,
+      "margin": 0.15
+    },
+    {
+      "name": "lanczos_shot_noise",
+      "type": "lanczos_shot_noise",
+      "photons": 60.0,
+      "margin": 0.15
+    }
+  ],
+  "input_pipeline": "crop -> degradation -> F.interpolate bilinear antialias to 128x128 -> ImageNet normalisation"
+}

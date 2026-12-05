@@ -1,0 +1,152 @@
+{
+  "name": "main",
+  "data_dir": "data/processed",
+  "results_dir": "results",
+  "seeds": [
+    0,
+    1,
+    2
+  ],
+  "device": "auto",
+  "input_size": 128,
+  "batch_size": 64,
+  "eval_batch_size": 128,
+  "num_workers": 0,
+  "resume": true,
+  "test_seed": 1234,
+  "sizes": [
+    "full",
+    48,
+    32,
+    24,
+    16
+  ],
+  "real_small_bins": [
+    [
+      8,
+      16
+    ],
+    [
+      16,
+      24
+    ],
+    [
+      24,
+      32
+    ],
+    [
+      32,
+      48
+    ]
+  ],
+  "test_degradations": [
+    {
+      "name": "bicubic_jpeg",
+      "type": "bicubic_jpeg",
+      "jpeg_quality": 50,
+      "margin": 0.15
+    },
+    {
+      "name": "lanczos_shot_noise",
+      "type": "lanczos_shot_noise",
+      "photons": 60.0,
+      "margin": 0.15
+    }
+  ],
+  "models": [
+    {
+      "name": "majority",
+      "kind": "majority"
+    },
+    {
+      "name": "small_cnn",
+      "kind": "neural",
+      "architecture": {
+        "type": "small_cnn"
+      },
+      "training": {
+        "epochs": 20,
+        "learning_rate": 0.001,
+        "weight_decay": 0.0001,
+        "patience": 6
+      }
+    },
+    {
+      "name": "resnet18_plain",
+      "kind": "neural",
+      "architecture": {
+        "type": "resnet18",
+        "pretrained": true
+      },
+      "training": {
+        "epochs": 10,
+        "learning_rate": 0.0003,
+        "weight_decay": 0.0001,
+        "patience": 4
+      }
+    },
+    {
+      "name": "resnet18_distance",
+      "kind": "neural",
+      "architecture": {
+        "type": "resnet18",
+        "pretrained": true
+      },
+      "training": {
+        "epochs": 10,
+        "learning_rate": 0.0003,
+        "weight_decay": 0.0001,
+        "patience": 4
+      },
+      "augmentation": {
+        "type": "distance",
+        "probability": 0.5,
+        "min_object_px": 12,
+        "max_object_px": 64,
+        "margin": 0.15,
+        "blur_sigma": [
+          0.3,
+          1.0
+        ],
+        "noise_std": [
+          0.0,
+          0.04
+        ]
+      }
+    }
+  ],
+  "goal": {
+    "augmented": "resnet18_distance",
+    "plain": "resnet18_plain",
+    "small_sizes": [
+      "16",
+      "24",
+      "16-24"
+    ],
+    "full_size": "full",
+    "min_gain_points": 5.0,
+    "max_full_loss_points": 1.0
+  },
+  "analysis": {
+    "models": [
+      "resnet18_plain",
+      "resnet18_distance"
+    ],
+    "seed": 0,
+    "n_wrong": 10,
+    "cases": [
+      [
+        "bicubic_jpeg",
+        "full"
+      ],
+      [
+        "bicubic_jpeg",
+        "16"
+      ],
+      [
+        "real_small",
+        "all"
+      ]
+    ]
+  }
+}

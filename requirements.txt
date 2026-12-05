@@ -1,0 +1,9 @@
+# Drone or Bird? - Mariah Habak (273074). Exact versions used (pip freeze), Python 3.12.4.
+# Local laptop: CPU wheels (pip install -r requirements.txt --extra-index-url https://download.pytorch.org/whl/cpu)
+# Google Colab: the same versions with the default (CUDA) wheels.
+torch==2.15.0
+torchvision==0.29.2
+numpy==2.2.0
+pillow==13.0.0
+matplotlib==3.10.0
+pytest==9.0.3

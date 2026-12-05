@@ -1,0 +1,140 @@
+{
+  "rows": [
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "bicubic_jpeg",
+      "size": "full",
+      "n": 600,
+      "accuracy": 0.9666666388511658,
+      "f1": 0.9666651487350464
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "bicubic_jpeg",
+      "size": "48",
+      "n": 600,
+      "accuracy": 0.8816666603088379,
+      "f1": 0.8816636800765991
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "bicubic_jpeg",
+      "size": "32",
+      "n": 600,
+      "accuracy": 0.8116666674613953,
+      "f1": 0.8116661310195923
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "bicubic_jpeg",
+      "size": "24",
+      "n": 600,
+      "accuracy": 0.7616666555404663,
+      "f1": 0.7615547180175781
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "bicubic_jpeg",
+      "size": "16",
+      "n": 600,
+      "accuracy": 0.67166668176651,
+      "f1": 0.6639362573623657
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "lanczos_shot_noise",
+      "size": "full",
+      "n": 600,
+      "accuracy": 0.9666666388511658,
+      "f1": 0.9666651487350464
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "lanczos_shot_noise",
+      "size": "48",
+      "n": 600,
+      "accuracy": 0.8566666841506958,
+      "f1": 0.8556643128395081
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "lanczos_shot_noise",
+      "size": "32",
+      "n": 600,
+      "accuracy": 0.8050000071525574,
+      "f1": 0.8011956214904785
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "lanczos_shot_noise",
+      "size": "24",
+      "n": 600,
+      "accuracy": 0.7450000047683716,
+      "f1": 0.7352750301361084
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "lanczos_shot_noise",
+      "size": "16",
+      "n": 600,
+      "accuracy": 0.6266666650772095,
+      "f1": 0.5800000429153442
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "real_small",
+      "size": "all",
+      "n": 284,
+      "accuracy": 0.9823943376541138,
+      "f1": 0.9146993160247803
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "real_small",
+      "size": "8-16",
+      "n": 1,
+      "accuracy": 1.0,
+      "f1": 1.0
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "real_small",
+      "size": "16-24",
+      "n": 2,
+      "accuracy": 1.0,
+      "f1": 1.0
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "real_small",
+      "size": "24-32",
+      "n": 5,
+      "accuracy": 0.800000011920929,
+      "f1": 0.800000011920929
+    },
+    {
+      "model": "resnet18_plain",
+      "seed": 2,
+      "test_set": "real_small",
+      "size": "32-48",
+      "n": 276,
+      "accuracy": 0.9855072498321533,
+      "f1": 0.8962405920028687
+    }
+  ],
+  "augmentation": null
+}

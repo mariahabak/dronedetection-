@@ -1,0 +1,11 @@
+case,index,image_id,true,predicted,confidence,object_px,brightness,group
+resnet18_plain_seed0_bicubic_jpeg_full,593,Dataset/train/images/BTR (2903).jpg,bird,drone,0.996,173.0,-0.506,
+resnet18_plain_seed0_bicubic_jpeg_full,557,Dataset/train/images/BTR (4614).jpg,bird,drone,0.988,135.0,-1.236,
+resnet18_plain_seed0_bicubic_jpeg_full,349,Dataset/train/images/BTR (4620).jpg,bird,drone,0.985,76.0,-0.244,
+resnet18_plain_seed0_bicubic_jpeg_full,526,Dataset/valid/images/BV (202).jpg,bird,drone,0.976,323.0,-1.032,
+resnet18_plain_seed0_bicubic_jpeg_full,343,Dataset/valid/images/BV (188).jpg,bird,drone,0.922,496.0,-0.117,
+resnet18_plain_seed0_bicubic_jpeg_full,20,Dataset/train/images/DTR (6461).jpg,drone,bird,0.91,264.0,-1.731,
+resnet18_plain_seed0_bicubic_jpeg_full,515,Dataset/train/images/BTR (4262).jpg,bird,drone,0.898,69.6,-1.087,
+resnet18_plain_seed0_bicubic_jpeg_full,85,Dataset/train/images/DTR (166).jpg,drone,bird,0.894,264.0,-0.663,
+resnet18_plain_seed0_bicubic_jpeg_full,270,Dataset/train/images/DTR (10662).jpg,drone,bird,0.892,333.0,-1.584,
+resnet18_plain_seed0_bicubic_jpeg_full,316,Dataset/train/images/BTR (126).jpg,bird,drone,0.863,122.0,-0.752,

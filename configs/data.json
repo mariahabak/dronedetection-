@@ -1,0 +1,20 @@
+{
+  "raw_dir": "data/raw/extracted",
+  "processed_dir": "data/processed",
+  "plots_dir": "results/data",
+  "label_check_dir": "results/label_check",
+  "seed": 42,
+  "label_source": "file_name",
+  "scene_features": "resnet18",
+  "scenes_per_class": 12,
+  "split_fractions": {"train": 0.70, "val": 0.15, "test": 0.15},
+  "min_object_px": 8,
+  "small_below_px": 48,
+  "crops_per_class": {"train": 1400, "val": 300, "test": 300},
+  "max_crops_per_group": 40,
+  "max_real_small_per_class": 1500,
+  "crop_margin": 0.15,
+  "max_crop_side": 128,
+  "thumbnail_size": 16,
+  "duplicate_distance": 0.03
+}

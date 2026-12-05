@@ -1,0 +1,16 @@
+# Drone or Bird? - Mariah Habak (273074)
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+
+# data is downloaded / rebuilt (see README), never committed
+/data/
+
+# large training artefacts: keep only the two seed-0 ResNet models used by the demo
+results/*/checkpoints/
+results/*/runs/*_predictions.pt
+results/*/models/*.pt
+!results/main/models/resnet18_distance_seed0.pt
+!results/main/models/resnet18_plain_seed0.pt
+results/smoke/

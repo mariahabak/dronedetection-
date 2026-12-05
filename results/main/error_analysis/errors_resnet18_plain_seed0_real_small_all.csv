@@ -1,0 +1,6 @@
+case,index,image_id,true,predicted,confidence,object_px,brightness,group
+resnet18_plain_seed0_real_small_all,40,Dataset/train/images/DTR (7193).jpg,drone,bird,0.989,43.1,2.089,
+resnet18_plain_seed0_real_small_all,176,Dataset/train/images/DTR (1601).jpg,drone,bird,0.988,28.5,-0.258,
+resnet18_plain_seed0_real_small_all,275,Dataset/train/images/BTR (7192).jpg,bird,drone,0.967,46.8,2.111,
+resnet18_plain_seed0_real_small_all,142,Dataset/train/images/DTR (7951).jpg,drone,bird,0.94,37.1,0.831,
+resnet18_plain_seed0_real_small_all,144,Dataset/train/images/DTR (2534).jpg,drone,bird,0.667,41.9,0.904,

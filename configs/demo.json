@@ -1,0 +1,12 @@
+{
+  "port": 8000,
+  "models": {
+    "resnet18_distance": "results/main/models/resnet18_distance_seed0.pt",
+    "resnet18_plain": "results/main/models/resnet18_plain_seed0.pt"
+  },
+  "main_model": "resnet18_distance",
+  "crop_margin": 0.15,
+  "max_crop_side": 128,
+  "jpeg_quality": 50,
+  "sizes": [64, 48, 40, 32, 24, 20, 16, 12]
+}

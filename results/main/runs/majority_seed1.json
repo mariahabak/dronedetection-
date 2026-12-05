@@ -1,0 +1,140 @@
+{
+  "rows": [
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "bicubic_jpeg",
+      "size": "full",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "bicubic_jpeg",
+      "size": "48",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "bicubic_jpeg",
+      "size": "32",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "bicubic_jpeg",
+      "size": "24",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "bicubic_jpeg",
+      "size": "16",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "lanczos_shot_noise",
+      "size": "full",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "lanczos_shot_noise",
+      "size": "48",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "lanczos_shot_noise",
+      "size": "32",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "lanczos_shot_noise",
+      "size": "24",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "lanczos_shot_noise",
+      "size": "16",
+      "n": 600,
+      "accuracy": 0.5,
+      "f1": 0.3333333432674408
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "real_small",
+      "size": "all",
+      "n": 284,
+      "accuracy": 0.9507042169570923,
+      "f1": 0.48736461997032166
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "real_small",
+      "size": "8-16",
+      "n": 1,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "real_small",
+      "size": "16-24",
+      "n": 2,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "real_small",
+      "size": "24-32",
+      "n": 5,
+      "accuracy": 0.6000000238418579,
+      "f1": 0.375
+    },
+    {
+      "model": "majority",
+      "seed": 1,
+      "test_set": "real_small",
+      "size": "32-48",
+      "n": 276,
+      "accuracy": 0.967391312122345,
+      "f1": 0.4917127192020416
+    }
+  ],
+  "augmentation": null
+}

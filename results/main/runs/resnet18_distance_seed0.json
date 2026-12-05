@@ -1,0 +1,151 @@
+{
+  "rows": [
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "bicubic_jpeg",
+      "size": "full",
+      "n": 600,
+      "accuracy": 0.9783333539962769,
+      "f1": 0.9783327579498291
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "bicubic_jpeg",
+      "size": "48",
+      "n": 600,
+      "accuracy": 0.9283333420753479,
+      "f1": 0.9283171892166138
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "bicubic_jpeg",
+      "size": "32",
+      "n": 600,
+      "accuracy": 0.8899999856948853,
+      "f1": 0.8899009227752686
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "bicubic_jpeg",
+      "size": "24",
+      "n": 600,
+      "accuracy": 0.8433333039283752,
+      "f1": 0.8430823087692261
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "bicubic_jpeg",
+      "size": "16",
+      "n": 600,
+      "accuracy": 0.8266666531562805,
+      "f1": 0.826618492603302
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "lanczos_shot_noise",
+      "size": "full",
+      "n": 600,
+      "accuracy": 0.9783333539962769,
+      "f1": 0.9783327579498291
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "lanczos_shot_noise",
+      "size": "48",
+      "n": 600,
+      "accuracy": 0.9266666769981384,
+      "f1": 0.9266658425331116
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "lanczos_shot_noise",
+      "size": "32",
+      "n": 600,
+      "accuracy": 0.8849999904632568,
+      "f1": 0.8849281072616577
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "lanczos_shot_noise",
+      "size": "24",
+      "n": 600,
+      "accuracy": 0.8516666889190674,
+      "f1": 0.8509008884429932
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "lanczos_shot_noise",
+      "size": "16",
+      "n": 600,
+      "accuracy": 0.7833333611488342,
+      "f1": 0.7783461213111877
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "real_small",
+      "size": "all",
+      "n": 284,
+      "accuracy": 0.9612675905227661,
+      "f1": 0.8325382471084595
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "real_small",
+      "size": "8-16",
+      "n": 1,
+      "accuracy": 1.0,
+      "f1": 1.0
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "real_small",
+      "size": "16-24",
+      "n": 2,
+      "accuracy": 0.0,
+      "f1": 0.0
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "real_small",
+      "size": "24-32",
+      "n": 5,
+      "accuracy": 0.6000000238418579,
+      "f1": 0.5833333730697632
+    },
+    {
+      "model": "resnet18_distance",
+      "seed": 0,
+      "test_set": "real_small",
+      "size": "32-48",
+      "n": 276,
+      "accuracy": 0.9746376872062683,
+      "f1": 0.8533586263656616
+    }
+  ],
+  "augmentation": {
+    "name": "DistanceAugment",
+    "probability": 0.5,
+    "object_px": [
+      12,
+      64
+    ],
+    "margin": 0.15,
+    "downscale": "F.interpolate area",
+    "blur": "Gaussian 5x5, sigma in [0.3, 1.0]",
+    "noise": "Gaussian randn_like, std in [0.0, 0.04]"
+  }
+}

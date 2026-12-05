@@ -1,0 +1,208 @@
+<!doctype html>
+<!-- Drone or Bird? - Mariah Habak (273074), Programming for AI and ML, ESIB-USJ. Demo page (C8). -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Drone or Bird?</title>
+<style>
+  :root {
+    --bg: #f6f7f9; --card: #ffffff; --text: #1b1f24; --muted: #5b6470; --line: #dde1e6;
+    --accent: #1f6feb; --drone: #c2410c; --bird: #15803d; --plain: #8a94a1;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root { --bg: #111418; --card: #1a1f25; --text: #e6e9ed; --muted: #9aa4b0; --line: #2c333b;
+            --accent: #5b9cff; --drone: #fb923c; --bird: #4ade80; --plain: #7d8794; }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+         font: 15px/1.5 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  main { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+  h1 { font-size: 1.6rem; margin: 0 0 4px; }
+  .lead { color: var(--muted); margin: 0 0 20px; }
+  .grid { display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; }
+  @media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 16px; }
+  .card h2 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); margin: 0 0 12px; }
+  #photo { width: 100%; max-height: 420px; border-radius: 8px; background: var(--bg); cursor: crosshair; display: block; }
+  .hint { color: var(--muted); font-size: 0.85rem; margin: 8px 0 0; }
+  label.button, button { display: inline-block; background: var(--accent); color: #fff; border: 0; border-radius: 8px;
+         padding: 8px 14px; font: inherit; cursor: pointer; }
+  button.secondary { background: transparent; color: var(--accent); border: 1px solid var(--accent); }
+  input[type=file] { display: none; }
+  .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+  .verdict { font-size: 2rem; font-weight: 700; margin: 0; }
+  .verdict.drone { color: var(--drone); } .verdict.bird { color: var(--bird); }
+  .bar { height: 10px; background: var(--line); border-radius: 5px; overflow: hidden; margin: 6px 0 12px; }
+  .bar > div { height: 100%; background: var(--accent); width: 0; transition: width .2s; }
+  .views { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+  .views figure { margin: 0; text-align: center; }
+  .views img { width: 100%; aspect-ratio: 1; object-fit: contain; image-rendering: pixelated; border-radius: 6px;
+               background: var(--bg); }
+  .views figcaption { font-size: 0.75rem; color: var(--muted); }
+  .slider { width: 100%; }
+  .ticks { display: flex; justify-content: space-between; font-size: 0.75rem; color: var(--muted); }
+  #chart { width: 100%; height: 240px; display: block; }
+  .legend { display: flex; gap: 16px; font-size: 0.8rem; color: var(--muted); flex-wrap: wrap; }
+  .legend span::before { content: ""; display: inline-block; width: 14px; height: 3px; margin-right: 6px;
+                         vertical-align: middle; background: var(--c); }
+  .error { color: var(--drone); }
+  .empty { color: var(--muted); }
+</style>
+</head>
+<body>
+<main>
+  <h1>Drone or Bird?</h1>
+  <p class="lead">Upload a photo of a flying object, drag a box around it, then move the distance slider to see
+    where the model stops telling drones and birds apart.</p>
+
+  <div class="grid">
+    <section class="card">
+      <h2>1 · Photo</h2>
+      <div class="row">
+        <label class="button" for="file">Choose a photo</label>
+        <input id="file" type="file" accept="image/*">
+        <button class="secondary" id="clearBox" type="button">Clear box</button>
+      </div>
+      <canvas id="photo" width="640" height="420"></canvas>
+      <p class="hint">Drag on the photo to draw a box around the object. Without a box, the centre of the photo is used.</p>
+    </section>
+
+    <section class="card">
+      <h2>2 · Prediction</h2>
+      <div id="result"><p class="empty">No photo yet.</p></div>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>3 · Distance</h2>
+    <input id="distance" class="slider" type="range" min="0" max="8" value="0" step="1" aria-label="object size">
+    <div class="ticks" id="ticks"></div>
+    <p class="hint">Each step shrinks the object (bicubic downscale + JPEG, a test recipe that is different from the
+      training augmentation), then resizes it back to the network input.</p>
+    <canvas id="chart" width="1000" height="240"></canvas>
+    <div class="legend" id="legend"></div>
+  </section>
+</main>
+
+<script>
+const state = { image: null, dataUrl: null, box: null, sizes: [], models: [], main: null, drag: null, timer: null };
+const photo = document.getElementById("photo"), ctx = photo.getContext("2d");
+const slider = document.getElementById("distance");
+const css = (name) => getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+
+fetch("/settings").then(r => r.json()).then(s => {
+  state.sizes = s.sizes; state.models = s.models; state.main = s.main_model;
+  slider.max = s.sizes.length;
+  document.getElementById("ticks").innerHTML = ["full"].concat(s.sizes.map(v => v + " px")).map(t => `<span>${t}</span>`).join("");
+  document.getElementById("legend").innerHTML = s.models.map((m, i) =>
+    `<span style="--c:${i === 0 ? css("--accent") : css("--plain")}">${m}</span>`).join("") +
+    `<span style="--c:${css("--line")}">p(drone) = 0.5</span>`;
+  drawPhoto();
+});
+
+function fit() {
+  const img = state.image; if (!img) return null;
+  const scale = Math.min(photo.width / img.width, photo.height / img.height);
+  return { scale, dx: (photo.width - img.width * scale) / 2, dy: (photo.height - img.height * scale) / 2 };
+}
+
+function drawPhoto() {
+  ctx.fillStyle = css("--bg"); ctx.fillRect(0, 0, photo.width, photo.height);
+  if (!state.image) {
+    ctx.fillStyle = css("--muted"); ctx.font = "16px system-ui"; ctx.textAlign = "center";
+    ctx.fillText("Choose a photo to start", photo.width / 2, photo.height / 2); return;
+  }
+  const f = fit();
+  ctx.drawImage(state.image, f.dx, f.dy, state.image.width * f.scale, state.image.height * f.scale);
+  const b = state.drag || state.box;
+  if (b) {
+    ctx.strokeStyle = css("--accent"); ctx.lineWidth = 2;
+    ctx.strokeRect(f.dx + b[0] * f.scale, f.dy + b[1] * f.scale, (b[2] - b[0]) * f.scale, (b[3] - b[1]) * f.scale);
+  }
+}
+
+function toImage(event) {
+  const r = photo.getBoundingClientRect(), f = fit();
+  const x = (event.clientX - r.left) * photo.width / r.width, y = (event.clientY - r.top) * photo.height / r.height;
+  return [Math.max(0, Math.min(state.image.width, (x - f.dx) / f.scale)),
+          Math.max(0, Math.min(state.image.height, (y - f.dy) / f.scale))];
+}
+
+photo.addEventListener("pointerdown", e => { if (!state.image) return; const p = toImage(e); state.start = p; state.drag = [...p, ...p]; photo.setPointerCapture(e.pointerId); });
+photo.addEventListener("pointermove", e => {
+  if (!state.drag) return; const p = toImage(e), s = state.start;
+  state.drag = [Math.min(s[0], p[0]), Math.min(s[1], p[1]), Math.max(s[0], p[0]), Math.max(s[1], p[1])]; drawPhoto();
+});
+photo.addEventListener("pointerup", () => {
+  if (!state.drag) return; const b = state.drag; state.drag = null;
+  if (b[2] - b[0] > 4 && b[3] - b[1] > 4) state.box = b;
+  drawPhoto(); predict();
+});
+document.getElementById("clearBox").onclick = () => { state.box = null; drawPhoto(); predict(); };
+
+document.getElementById("file").addEventListener("change", e => {
+  const file = e.target.files[0]; if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    const img = new Image();
+    img.onload = () => { state.image = img; state.dataUrl = reader.result; state.box = null; slider.value = 0; drawPhoto(); predict(); };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+});
+
+slider.addEventListener("input", () => { clearTimeout(state.timer); state.timer = setTimeout(predict, 120); });
+
+async function predict() {
+  if (!state.dataUrl) return;
+  const index = Number(slider.value);
+  const size = index === 0 ? "full" : state.sizes[index - 1];
+  const result = document.getElementById("result");
+  try {
+    const response = await fetch("/predict", { method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ image: state.dataUrl, box: state.box, size }) });
+    const data = await response.json();
+    if (data.error) throw new Error(data.error);
+    const note = data.shown_px < data.native_px ? `shrunk from ${data.native_px} px to ${data.shown_px} px`
+                                                : `full size (${data.native_px} px)`;
+    result.innerHTML = `
+      <p class="verdict ${data.label}">${data.label}</p>
+      <div>confidence ${(100 * data.confidence).toFixed(1)}% · object ${note}</div>
+      <div class="bar"><div style="width:${(100 * data.confidence).toFixed(1)}%"></div></div>
+      <div class="views">
+        <figure><img src="${data.small_image}" alt="the object at this distance"><figcaption>object at this size</figcaption></figure>
+        <figure><img src="${data.seen_image}" alt="network input"><figcaption>what the network sees</figcaption></figure>
+        <figure><img src="${data.heat_image}" alt="Grad-CAM heat map"><figcaption>Grad-CAM (where it looks)</figcaption></figure>
+      </div>`;
+    drawChart(data.curves, data.shown_px);
+  } catch (error) {
+    result.innerHTML = `<p class="error">Error: ${error.message}</p>`;
+  }
+}
+
+function drawChart(curves, shown) {
+  const c = document.getElementById("chart"), g = c.getContext("2d");
+  const W = c.width, H = c.height, L = 50, R = 20, T = 14, B = 34;
+  g.clearRect(0, 0, W, H);
+  const names = Object.keys(curves); if (!names.length) return;
+  const xs = curves[names[0]].map(p => p.size);
+  const X = i => L + (xs.length === 1 ? 0 : i * (W - L - R) / (xs.length - 1));
+  const Y = p => T + (1 - p) * (H - T - B);
+  g.font = "13px system-ui"; g.fillStyle = css("--muted"); g.strokeStyle = css("--line"); g.lineWidth = 1;
+  [0, 0.5, 1].forEach(p => { g.beginPath(); g.setLineDash(p === 0.5 ? [6, 4] : []); g.moveTo(L, Y(p)); g.lineTo(W - R, Y(p)); g.stroke();
+    g.textAlign = "right"; g.fillText(p.toFixed(1), L - 8, Y(p) + 4); });
+  g.setLineDash([]);
+  xs.forEach((s, i) => { g.textAlign = "center"; g.fillText(i === 0 ? `full (${s})` : `${s} px`, X(i), H - 12);
+    if (s === shown) { g.strokeStyle = css("--accent"); g.globalAlpha = 0.3; g.beginPath(); g.moveTo(X(i), T); g.lineTo(X(i), H - B); g.stroke(); g.globalAlpha = 1; } });
+  g.save(); g.translate(14, H / 2); g.rotate(-Math.PI / 2); g.textAlign = "center"; g.fillText("p(drone)", 0, 0); g.restore();
+  names.forEach((name, k) => {
+    const colour = k === 0 ? css("--accent") : css("--plain");
+    g.strokeStyle = colour; g.fillStyle = colour; g.lineWidth = 2.5; g.beginPath();
+    curves[name].forEach((p, i) => i ? g.lineTo(X(i), Y(p.p_drone)) : g.moveTo(X(i), Y(p.p_drone))); g.stroke();
+    curves[name].forEach((p, i) => { g.beginPath(); g.arc(X(i), Y(p.p_drone), 3.5, 0, 2 * Math.PI); g.fill(); });
+  });
+}
+</script>
+</body>
+</html>

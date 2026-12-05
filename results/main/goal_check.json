@@ -1,0 +1,23 @@
+{
+  "augmented": "resnet18_distance",
+  "plain": "resnet18_plain",
+  "rule": "gain >= 5.0 points on sizes ['16', '24', '16-24'], loss <= 1.0 point at full, sizes with < 30 crops not used",
+  "test_sets": {
+    "bicubic_jpeg": {
+      "small_gain_points": 14.03,
+      "full_change_points": 0.83,
+      "hypothesis_supported": true
+    },
+    "lanczos_shot_noise": {
+      "small_gain_points": 15.86,
+      "full_change_points": 0.83,
+      "hypothesis_supported": true
+    },
+    "real_small": {
+      "sizes_left_out (crops)": {
+        "16-24": 2
+      },
+      "hypothesis_supported": "not tested: fewer than 30 crops at sizes ['16', '24', '16-24']"
+    }
+  }
+}
