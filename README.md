@@ -8,8 +8,6 @@ Mariah Habak (273074) · Master in AI, ESIB-USJ · Programming for AI and ML, 20
 4. **Fair test:** the test sets are shrunk with *different* recipes than the augmentation. There is also a set of objects that are **naturally small** in the original frames.
 5. **Goal, written before the experiments:** at 16–24 px, the augmented ResNet-18 beats the plain ResNet-18 by **≥ 5 accuracy points** (mean of 3 seeds) and loses **≤ 1 point** at full size.
 
-![demo screenshot](results/demo_screenshot.png) <!-- TODO: add after the first real run -->
-
 ## Install
 
 ```bash
