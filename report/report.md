@@ -1,6 +1,6 @@
 # Drone or Bird? A size-aware classifier for small flying targets
 
-**Mariah Habak (273074)** · Master in AI, ESIB-USJ · Programming for AI and ML, 2026
+**Mariah Habak (273074)** · Master in AI, ESIB-USJ · Programming for AI and ML, 2026 · Code: [github.com/mariahabak/dronedetection-](https://github.com/mariahabak/dronedetection-)
 
 ---
 
@@ -10,7 +10,20 @@ A surveillance camera often sees drones and birds as only a few pixels. We train
 
 ---
 
-## 1. Question and goal
+## 1. Introduction
+
+**Problem.** Small drones are now cheap and common, and a camera that watches the sky has to tell them apart from birds, which are far more frequent. In a real surveillance frame both are often only a few pixels wide. Public drone-or-bird classifiers, however, are trained and tested on large, close-up objects, so their reported accuracy says little about the far-away targets that matter in practice.
+
+**Subject and twist.** This project takes the course subject *Spot the drone* with its suggested twist, confusion with birds. Our own twist is a **new method** and a **new test**. The method is a training-time *distance augmentation* that shrinks, blurs and adds noise to each crop. The test is a **size curve** that measures accuracy as the object shrinks from full size to 16 px, using test degradations that differ from the augmentation.
+
+**Similar projects.**
+
+| Project | What it does | What we do differently |
+|---|---|---|
+| Drone vs Bird with Xception (GitHub, *eggstink/transfer-learning*) | Fine-tunes a pretrained Xception in Keras on the Kaggle drone-vs-bird images and reports one overall accuracy. | We measure what happens when targets get small, add our own augmentation for it, split by scene to avoid leaks, and compare with two baselines over 3 seeds. |
+| WOSDETC Drone-vs-Bird Challenge (IEEE ICASSP), e.g. WRN-YOLO, 3rd place in 2025 | Research teams detect drones in full surveillance videos with large YOLO-style detectors and synthetic data. | We classify object crops with a laptop-sized model and focus on one question: how far can the target shrink before the classifier fails? |
+
+**Question and goal.**
 
 1. **Task:** an image crop of a flying object goes in; **drone** or **bird** comes out.
 2. **Question:** how far can the target shrink before the classifier fails?
@@ -20,7 +33,7 @@ A surveillance camera often sees drones and birds as only a few pixels. We train
 
 ## 2. Data
 
-**Source.** *Segmented Dataset Based on YOLOv7 for Drone vs. Bird Identification* (Srivastav et al., Mendeley Data, doi:10.17632/6ghdz52pd7.5, CC BY 4.0). We read 20,929 labelled frames of 640 × 640 px, exported with Roboflow, with 61,625 boxes: 36,793 drones and 24,832 birds. Full details are in `DATASHEET.md`.
+**Source.** *Segmented Dataset Based on YOLOv7 for Drone vs. Bird Identification* (Srivastav et al., Mendeley Data, doi:10.17632/6ghdz52pd7.5, CC BY 4.0). We read 20,929 labelled frames of 640 × 640 px, exported with Roboflow, with 61,625 boxes: 36,793 drones and 24,832 birds. Full details are in `DATASHEET.md`. This is the dataset named in our proposal (Kaggle "Bird vs Drone", Shandilya et al.), but taken from the authors' own release on Mendeley Data, which states the licence clearly and gives a citable version.
 
 ### 2.1 Two problems in the dataset
 
@@ -91,6 +104,17 @@ The test crops are shrunk so that the object measures 48, 32, 24 or 16 px, using
 
 Each degradation is seeded per sample, so every model sees exactly the same test images. We report accuracy and macro-F1 as the mean ± standard deviation over the 3 seeds.
 
+### 3.4 Classes and how they work together
+
+The code is the `dronebird` package; `main` only reads a JSON file and calls `Experiment.run()`.
+
+- **Data.** `prepare_data.py` reads the boxes into a dict `image_id → [Box]`, groups frames into scenes (`scenes.py`), merges near-duplicates (`duplicates.py`) and splits whole groups (`splitting.py`). `CropMaker` cuts square crops by tensor slicing, `CropStore` saves them, and `FlyingObjectCrops` is the PyTorch `Dataset`.
+- **Models.** The abstract class `TargetClassifier` defines `fit`, `predict_proba`, `explain` (a heat map, or none for the baseline) and `save`. `MajorityClassBaseline` and `NeuralTargetClassifier` implement it, and the second wraps either `SmallDroneBirdCNN` or `ResNet18DroneBird` (both `nn.Module`). The experiment code never asks which class it holds.
+- **Augmentations.** The abstract class `Augmentation` has the training transform `DistanceAugment`. The abstract `SizeDegradation` has the two test recipes, `BicubicJpegDegradation` and `LanczosShotNoiseDegradation`, so a new recipe is one new class and one line of JSON.
+- **Training and evaluation.** `Trainer` runs the loop (`zero_grad / backward / step`), checks validation after every epoch and keeps the best checkpoint. `SizeCurveEvaluator` runs every model on every size and recipe, `ResultTable` collects one dict per result and writes the tables, and `GradCAM` makes the heat maps for the error analysis and the demo.
+
+Attributes are private, getters return copies, and 24 `pytest` tests cover the crops, augmentations, split checks, duplicates, metrics, the shared interface, Grad-CAM and an end-to-end run.
+
 ## 4. Results
 
 *Table 2. Accuracy in % (mean ± std over 3 seeds), `bicubic_jpeg`, 600 test crops per size.*
@@ -140,7 +164,7 @@ The gain grows steadily as the object shrinks, on both recipes, and the augmenta
 
 On real small objects, the augmentation does **not** help: the plain network is slightly better. Because the set is unbalanced, accuracy says little here (the majority baseline already scores 95.1 %), and macro-F1 is the better measure. The set cannot answer our question for three reasons: almost all its objects are 32–48 px, not 16–24 px; it holds only 14 birds, so a 4-point F1 difference corresponds to about one bird crop; and the bins below 32 px contain 1 to 5 crops. We therefore report this result as **inconclusive**, not as evidence against the method.
 
-## 5. Error analysis (Grad-CAM)
+## 5. A closer look: error analysis (Grad-CAM)
 
 We looked at the ten most confident mistakes of each ResNet in three cases (full size, 16 px, real small), with Grad-CAM heat maps on the last convolutional block (`results/main/error_analysis/`).
 
@@ -150,7 +174,13 @@ We looked at the ten most confident mistakes of each ResNet in three cases (full
 - **Large objects at the frame edge** give stretched stripes from the replicate padding of the crop pipeline.
 - **Some full-size mistakes rely on the background**, for example a bird on a brown sky where the heat sits on the sky above it, but these are a minority.
 
-## 6. Limitations
+## 6. Discussion
+
+**What worked.** The distance augmentation is a small change (three tensor operations at training time), but it removes most of the accuracy lost at small sizes, and it costs nothing at full size. The gain holds on two test recipes it was never trained on, which suggests the network learned to read coarse shape rather than one particular kind of blur. Transfer learning mattered as much as the augmentation: the pretrained ResNet-18 is far stronger and far more stable than our small CNN trained from scratch. The most useful engineering step was to check the data before trusting the numbers: reading the label files against the file names, and measuring the split instead of assuming it.
+
+**What did not work.** The first run used the label files and gave a one-class training set, so every model scored exactly 50 %. The first split by file name leaked videos into the test set and inflated the scores. We could not test the method on naturally small objects, because the dataset holds almost none at 16–24 px and only 14 small birds. The small CNN stayed unstable between seeds.
+
+**Limitations.**
 
 1. **Synthetic small objects.** The size curve shrinks large objects. The test recipes differ from the training augmentation, but real small targets (atmospheric blur, motion, sensor noise) may differ from both, and the real small objects we have cannot test the method (Section 4.2).
 2. **Few test scenes.** The test set comes from 4 groups. The results depend partly on which scenes ended up in it, and the 3 training seeds do not measure that.
@@ -158,15 +188,21 @@ We looked at the ten most confident mistakes of each ResNet in three cases (full
 4. **Unstable baseline.** The small CNN varies a lot between seeds (± 11.7 points at full size). One run stopped early at 73 % because its validation accuracy jumped from epoch to epoch.
 5. **Labels from file names.** The class comes from the file name because the label files are wrong; the hand check of 200 crops finds 1 wrong label in 197 (0.5 %), so label noise is small but not zero.
 
+**Ethics.** The project follows the course rules for defence and security subjects. It uses one public dataset under CC BY 4.0, with the source cited; we took no photos or videos ourselves; and the images contain no identifiable people. The work is limited to perception: it classifies crops that are already cut out and does not detect, track or act on anything. It is a student project and makes **no safety claim**. At 16 px the best model is still wrong on about one crop in six, and it has only been tested on synthetic small objects, so it must not be used to decide anything about a real aircraft or bird. A system like this could support airspace safety, for example near airports, but drone detection also has surveillance and military uses; such uses would need far stronger evidence and human oversight.
+
 ## 7. Conclusion
 
 Training with a distance augmentation makes a drone-or-bird classifier much more robust to small targets: on unseen videos, accuracy at 16 px rises from 66.9 % to 84.2 % (bicubic + JPEG) and from 65.5 % to 83.9 % (Lanczos + shot noise), with no loss at full size. The goal set before the experiments is met on both test recipes. Whether the gain carries over to naturally small objects remains open: the dataset holds too few of them. A next step is a test set of genuinely distant drones and birds, recorded or annotated at 8–24 px.
 
 The project also shows how much the evaluation depends on the data pipeline: wrong label files gave a one-class training set, and a split by file name inflated the scores. Grouping frames by scene and measuring the leak made the final numbers trustworthy.
 
+## 8. Contributions
+
+This is an individual project, approved by the instructor. Mariah Habak is responsible for every part of it: the proposal, the data preparation and leak-free split, the label check, the class design and code, the training and experiments on Google Colab, the error analysis, the demo, this report and the talk.
+
 ## Reproducibility
 
-Everything runs from one JSON config per experiment (`configs/`), with fixed seeds. `notebooks/colab_run.ipynb` runs every step on a free Colab T4 GPU (data preparation about 13 min, main experiment about 15 min). The code has 24 `pytest` tests that run in about 15 s without the dataset.
+All code, configs, results and the demo are at [https://github.com/mariahabak/dronedetection-](https://github.com/mariahabak/dronedetection-). Everything runs from one JSON config per experiment (`configs/`), with fixed seeds. `notebooks/colab_run.ipynb` runs every step on a free Colab T4 GPU (data preparation about 13 min, main experiment about 15 min). The code has 24 `pytest` tests that run in about 15 s without the dataset.
 
 **Declared external parts:** `torchvision` provides ResNet-18 with ImageNet weights (`IMAGENET1K_V1`), used for the classifier and for the scene features. The final layer, the training loop, the augmentation, the test degradations, the split and Grad-CAM are our own. Grad-CAM follows Selvaraju et al. (2017).
 
@@ -175,3 +211,5 @@ Everything runs from one JSON config per experiment (`configs/`), with fixed see
 - A. Srivastav, A. Shandilya, R. Datta, K. Yemets et al. *Segmented Dataset Based on YOLOv7 for Drone vs. Bird Identification for Deep and Machine Learning Algorithms*, version 5. Mendeley Data, 2023. doi:10.17632/6ghdz52pd7.5. Article: *Data in Brief* 50 (2023) 109355.
 - K. He, X. Zhang, S. Ren, J. Sun. *Deep Residual Learning for Image Recognition*. CVPR 2016.
 - R. R. Selvaraju, M. Cogswell, A. Das, R. Vedantam, D. Parikh, D. Batra. *Grad-CAM: Visual Explanations from Deep Networks via Gradient-based Localization*. ICCV 2017.
+- eggstink. *transfer-learning*: drone vs bird classification with a fine-tuned Xception (Keras). GitHub repository.
+- Drone-vs-Bird Detection Challenge, International Workshop on Small-Drone Surveillance, Detection and Counteraction Techniques (WOSDETC), IEEE ICASSP 2023; WRN-YOLO, 3rd place at the 8th WOSDETC challenge (2025).

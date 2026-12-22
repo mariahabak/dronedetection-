@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<!-- Drone or Bird? - Mariah Habak (273074). Talk slides; print to PDF with: report/slides.pdf -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Drone or Bird? - talk</title>
+<style>
+  @page { size: 1280px 720px; margin: 0; }
+  :root {
+    --ink: #14202e; --muted: #5a6878; --line: #d9e0e8; --bg: #ffffff; --soft: #f3f6f9;
+    --navy: #0f2a4a; --aug: #e8731a; --plain: #2f9e44; --bad: #c92a2a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: #888; }
+  body { font-family: "Segoe UI", Calibri, Arial, sans-serif; color: var(--ink); }
+  .slide {
+    width: 1280px; height: 720px; background: var(--bg); position: relative; overflow: hidden;
+    padding: 56px 72px 48px; break-after: page; display: flex; flex-direction: column;
+  }
+  .slide:last-child { break-after: auto; }
+  @media screen { .slide { margin: 24px auto; box-shadow: 0 4px 24px rgba(0,0,0,.25); } }
+  .kicker { font-size: 15px; letter-spacing: .14em; text-transform: uppercase; color: var(--aug); font-weight: 700; margin-bottom: 8px; }
+  h1 { font-size: 40px; line-height: 1.15; margin: 0 0 22px; color: var(--navy); font-weight: 700; }
+  h2 { font-size: 22px; margin: 0 0 10px; color: var(--navy); }
+  p, li { font-size: 22px; line-height: 1.4; }
+  ul { margin: 0; padding-left: 26px; } li { margin: 0 0 10px; }
+  .muted { color: var(--muted); }
+  .small { font-size: 17px; }
+  .foot { position: absolute; left: 72px; right: 72px; bottom: 20px; display: flex; justify-content: space-between; font-size: 13px; color: #9aa6b2; }
+  .row { display: flex; gap: 40px; flex: 1; min-height: 0; }
+  .col { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  .fig { width: 100%; display: block; }
+  .cap { font-size: 14px; color: var(--muted); margin-top: 6px; }
+  .big { font-size: 64px; font-weight: 800; line-height: 1; }
+  .aug { color: var(--aug); } .plain { color: var(--plain); } .bad { color: var(--bad); }
+  .card { background: var(--soft); border-radius: 14px; padding: 22px 26px; }
+  .goal { border-left: 6px solid var(--aug); background: #fff6ee; border-radius: 0 14px 14px 0; padding: 22px 28px; font-size: 27px; line-height: 1.4; }
+  table { border-collapse: collapse; width: 100%; font-size: 20px; }
+  th, td { padding: 10px 14px; border-bottom: 1px solid var(--line); text-align: left; }
+  th { color: var(--muted); font-weight: 600; font-size: 16px; text-transform: uppercase; letter-spacing: .05em; }
+  td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  .yes { color: var(--plain); font-weight: 700; }
+  .clip { overflow: hidden; }
+  /* title slide */
+  .title { background: var(--navy); color: #fff; padding: 0; }
+  .title .inner { padding: 92px 80px 0; }
+  .title h1 { color: #fff; font-size: 58px; margin-bottom: 18px; }
+  .title .sub { font-size: 26px; color: #c8d6e6; }
+  .title .who { font-size: 21px; color: #fff; margin-top: 40px; line-height: 1.6; }
+  .title .strip { position: absolute; left: 0; right: 0; bottom: 0; height: 140px; background: #fff; }
+  .title .strip { overflow: hidden; }
+  .title .strip img { width: 100%; height: auto; display: block; margin-top: -42px; }
+  /* class diagram */
+  .uml { display: grid; grid-template-columns: repeat(3, 1fr); gap: 22px; margin-top: 6px; }
+  .box { border: 2px solid var(--navy); border-radius: 10px; overflow: hidden; background: #fff; }
+  .box .hd { background: var(--navy); color: #fff; font-weight: 700; padding: 8px 14px; font-size: 18px; }
+  .box .hd i { font-weight: 400; color: #c8d6e6; font-size: 14px; margin-left: 6px; }
+  .box .bd { padding: 10px 14px; font-size: 17px; line-height: 1.55; }
+  .box .bd code { font-family: Consolas, monospace; font-size: 16px; }
+  .arrow { color: var(--muted); }
+  .steps { display: flex; gap: 14px; margin-top: 14px; }
+  .step { flex: 1; background: var(--soft); border-radius: 10px; padding: 12px 14px; font-size: 16px; line-height: 1.4; }
+  .step b { display: block; color: var(--navy); font-size: 17px; margin-bottom: 2px; }
+  code { font-family: Consolas, monospace; font-size: .9em; background: var(--soft); padding: 1px 5px; border-radius: 4px; }
+</style>
+</head>
+<body>
+
+<!-- 1. Title -->
+<section class="slide title">
+  <div class="inner">
+    <h1>Drone or Bird?</h1>
+    <div class="sub">A size-aware classifier for small flying targets</div>
+    <div class="who">Mariah Habak (273074)<br><span style="color:#c8d6e6">Master in AI, ESIB-USJ · Programming for AI and ML · 2026</span><br><span style="color:#ffb27a">github.com/mariahabak/dronedetection-</span></div>
+  </div>
+  <div class="strip"><img src="../results/data/samples.png" alt="sample drone and bird crops"></div>
+</section>
+
+<!-- 2. Problem -->
+<section class="slide">
+  <div class="kicker">The problem</div>
+  <h1>In a real camera, a drone is only a few pixels</h1>
+  <div class="row">
+    <div class="col" style="flex:1.35">
+      <img class="fig" src="../results/data/real_small_samples.png" alt="naturally small drones and birds">
+      <div class="cap">Real objects under 48 px from the dataset: drones (top) and birds (bottom).</div>
+    </div>
+    <div class="col">
+      <ul>
+        <li>A sky camera must tell <b>drones</b> from <b>birds</b>, which are far more common.</li>
+        <li>Far away, both are tiny blobs.</li>
+        <li>Public classifiers are trained and tested on <b>large, close-up</b> objects, so their accuracy says little about distant targets.</li>
+      </ul>
+    </div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>2</span></div>
+</section>
+
+<!-- 3. Question and goal -->
+<section class="slide">
+  <div class="kicker">Question and goal</div>
+  <h1>How far can the target shrink before the classifier fails?</h1>
+  <p style="margin:0 0 18px"><b>Hypothesis:</b> a <span class="aug"><b>distance augmentation</b></span> (shrink, blur, noise at training time) helps on small targets, because it shows the network the low-detail views it will meet on far-away objects.</p>
+  <div class="goal"><b>Goal, written before the experiments</b> (proposal, 29 Oct):<br>
+    at <b>16–24 px</b>, the augmented ResNet-18 beats the plain ResNet-18 by <b>≥ 5 accuracy points</b> (mean of 3 seeds), and loses <b>≤ 1 point</b> at full size.</div>
+  <p class="muted small" style="margin-top:18px">Baselines: always-majority, and a small CNN trained from scratch. Twist: new method (the augmentation) + new test (a size curve down to 16 px).</p>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>3</span></div>
+</section>
+
+<!-- 4. Data -->
+<section class="slide">
+  <div class="kicker">Data</div>
+  <h1>A public dataset, and two surprises inside it</h1>
+  <div class="row">
+    <div class="col" style="flex:.85">
+      <div class="card">
+        <h2>Drone vs Bird (Srivastav et al., 2023)</h2>
+        <p class="small" style="margin:0">Mendeley Data, CC BY 4.0 · 20,929 frames of 640 × 640 px from 42 videos · 61,625 boxes (36,793 drones, 24,832 birds)</p>
+      </div>
+      <p class="small muted" style="margin-top:16px">Hand check of 200 crops: 1 wrong label in 197 (0.5 %).</p>
+    </div>
+    <div class="col">
+      <h2><span class="bad">1.</span> The label files call almost every bird a drone</h2>
+      <p class="small" style="margin:0 0 18px">Only 89 of 24,832 bird boxes have the bird id. Our first run trained on one class, and <b>every model scored exactly 50 %</b>. Fix: take the class from the file name (<code>DTR…</code> / <code>BTR…</code>).</p>
+      <h2><span class="bad">2.</span> The file names do not identify the video</h2>
+      <p class="small" style="margin:0">The numbers are shuffled, so a split by file name puts frames of <b>the same video</b> in training and test.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>4</span></div>
+</section>
+
+<!-- 5. Split -->
+<section class="slide">
+  <div class="kicker">Split without leaks</div>
+  <h1>Group frames by scene, then split whole groups</h1>
+  <div class="steps">
+    <div class="step"><b>1 · Describe</b>each frame with ImageNet ResNet-18 features</div>
+    <div class="step"><b>2 · Cluster</b>k-means: 12 scenes per class</div>
+    <div class="step"><b>3 · Merge</b>near-duplicates (95 clusters, 2,655 frames)</div>
+    <div class="step"><b>4 · Split</b>16 groups → 70 / 15 / 15 %, seed 42, checked with set intersections</div>
+  </div>
+  <div class="row" style="margin-top:30px; align-items:center">
+    <div class="col">
+      <p class="muted small" style="margin:0 0 6px">Plain ResNet-18, full size</p>
+      <div><span class="big bad">99.5 %</span> <span class="small muted">leaky split</span></div>
+      <div style="margin-top:10px"><span class="big plain">97.2 %</span> <span class="small muted">scene split</span></div>
+    </div>
+    <div class="col">
+      <p class="muted small" style="margin:0 0 6px">Small CNN, full size</p>
+      <div><span class="big bad">96.6 %</span> <span class="small muted">leaky split</span></div>
+      <div style="margin-top:10px"><span class="big plain">86.7 %</span> <span class="small muted">scene split</span></div>
+    </div>
+    <div class="col">
+      <p class="small" style="margin:0">We <b>measured</b> the separation: a test frame is never as close to the training set as a frame from its own video (top-10 % similarity 0.84 vs 0.98).</p>
+    </div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>5</span></div>
+</section>
+
+<!-- 6. Method -->
+<section class="slide">
+  <div class="kicker">Method</div>
+  <h1>Train with one recipe, test with two different ones</h1>
+  <div class="row">
+    <div class="col" style="flex:1.25">
+      <img class="fig" src="../results/data/size_ladder.png" alt="training augmentation and two test recipes" style="max-height:540px; object-fit:contain">
+    </div>
+    <div class="col">
+      <h2 class="aug">Distance augmentation (training)</h2>
+      <p class="small" style="margin:0 0 16px">With probability 0.5: downscale to 12–64 px (<code>F.interpolate</code>), Gaussian blur (<code>conv2d</code>), Gaussian noise (<code>randn_like</code>).</p>
+      <h2>Test recipes (never used in training)</h2>
+      <p class="small" style="margin:0 0 16px">1 · bicubic + JPEG q50<br>2 · Lanczos + Poisson shot noise<br>at 48, 32, 24 and 16 px</p>
+      <h2>Models</h2>
+      <p class="small" style="margin:0">majority · small CNN · ResNet-18 plain · ResNet-18 + augmentation (ImageNet weights, new final layer). 3 seeds each, best checkpoint on validation.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>6</span></div>
+</section>
+
+<!-- 7. Code design -->
+<section class="slide">
+  <div class="kicker">Code design</div>
+  <h1>Interchangeable parts behind abstract classes</h1>
+  <div class="uml">
+    <div class="box"><div class="hd">TargetClassifier <i>abstract</i></div>
+      <div class="bd"><code>fit · predict_proba · explain · save</code><br>
+        <span class="arrow">▸</span> MajorityClassBaseline<br>
+        <span class="arrow">▸</span> NeuralTargetClassifier<br>
+        &nbsp;&nbsp;&nbsp;wraps SmallDroneBirdCNN or ResNet18DroneBird (<code>nn.Module</code>)</div></div>
+    <div class="box"><div class="hd">Augmentation <i>abstract</i></div>
+      <div class="bd"><span class="arrow">▸</span> DistanceAugment<br><br>
+        <b>SizeDegradation</b> <i class="muted">abstract</i><br>
+        <span class="arrow">▸</span> BicubicJpegDegradation<br>
+        <span class="arrow">▸</span> LanczosShotNoiseDegradation</div></div>
+    <div class="box"><div class="hd">Pipeline</div>
+      <div class="bd">CropMaker → CropStore → FlyingObjectCrops (<code>Dataset</code>)<br>
+        Trainer (best checkpoint)<br>SizeCurveEvaluator → ResultTable<br>GradCAM</div></div>
+  </div>
+  <div class="row" style="margin-top:26px; flex:none">
+    <div class="col"><p class="small" style="margin:0"><b>One command</b> reruns everything: <code>python -m dronebird.run --config configs/main.json</code>. A new experiment is a new JSON file, not a code change.</p></div>
+    <div class="col"><p class="small" style="margin:0">Private attributes, no logic in <code>main</code>, fixed seeds, pinned versions, <b>24 pytest tests</b>. Main run on a free Colab T4 GPU (~15 min).</p></div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>7</span></div>
+</section>
+
+<!-- 8. Results -->
+<section class="slide">
+  <div class="kicker">Results</div>
+  <h1>The augmented model degrades far more slowly</h1>
+  <div class="clip" style="width:960px; height:400px; margin:0 auto;">
+    <img src="../results/main/figures/size_curve_accuracy.png" alt="accuracy against object size" style="width:1440px; display:block">
+  </div>
+  <div class="cap">Accuracy vs object size, mean ± std over 3 seeds, 600 balanced test crops per size, test scenes never seen in training. Orange: <span class="aug">ResNet-18 + augmentation</span>. Green: <span class="plain">plain ResNet-18</span>.</div>
+  <div class="row" style="margin-top:14px; flex:none; align-items:baseline">
+    <div class="col" style="flex:1.4"><p style="margin:0">At <b>16 px</b> (bicubic + JPEG): <span class="plain"><b>66.9 %</b></span> → <span class="aug"><b>84.2 %</b></span> &nbsp;<b style="white-space:nowrap">+17.3 points</b></p></div>
+    <div class="col"><p style="margin:0">At <b>full size</b>: <span class="plain"><b>97.2 %</b></span> → <span class="aug"><b>98.1 %</b></span> &nbsp;no loss</p></div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>8</span></div>
+</section>
+
+<!-- 9. Goal check -->
+<section class="slide">
+  <div class="kicker">Goal check</div>
+  <h1>The goal set before the experiments is met on both test recipes</h1>
+  <table style="margin-top:6px">
+    <tr><th>Test recipe</th><th class="num">Gain at 16–24 px</th><th class="num">16 px</th><th class="num">24 px</th><th class="num">Change at full size</th><th>Goal met?</th></tr>
+    <tr><td>bicubic + JPEG</td><td class="num"><b>+14.0</b></td><td class="num">+17.3</td><td class="num">+10.8</td><td class="num">+0.8</td><td class="yes">yes</td></tr>
+    <tr><td>Lanczos + shot noise</td><td class="num"><b>+15.9</b></td><td class="num">+18.4</td><td class="num">+13.2</td><td class="num">+0.8</td><td class="yes">yes</td></tr>
+  </table>
+  <p class="muted small" style="margin-top:8px">Target: ≥ +5 points at 16–24 px, and no more than 1 point lost at full size. Accuracy points, augmented minus plain ResNet-18, mean of 3 seeds.</p>
+  <div class="row" style="margin-top:22px; flex:none">
+    <div class="col card"><p class="small" style="margin:0">The gain <b>grows</b> as the object shrinks, on both recipes.</p></div>
+    <div class="col card"><p class="small" style="margin:0">Only the augmented model stays far above chance at 16 px; the small CNN is near chance (52.4 %).</p></div>
+    <div class="col card"><p class="small" style="margin:0">The test recipes differ from the augmentation, so the model did not just learn one blur.</p></div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>9</span></div>
+</section>
+
+<!-- 10. Naturally small -->
+<section class="slide">
+  <div class="kicker">An honest open question</div>
+  <h1>On naturally small objects: inconclusive</h1>
+  <div class="row">
+    <div class="col">
+      <table>
+        <tr><th>Model (284 real crops &lt; 48 px)</th><th class="num">Accuracy</th><th class="num">Macro-F1</th></tr>
+        <tr><td>majority</td><td class="num">95.1</td><td class="num">48.7</td></tr>
+        <tr><td>small CNN</td><td class="num">77.2</td><td class="num">58.1</td></tr>
+        <tr><td class="plain">ResNet-18 plain</td><td class="num"><b>98.4</b></td><td class="num"><b>92.0</b></td></tr>
+        <tr><td class="aug">ResNet-18 + augmentation</td><td class="num">97.3</td><td class="num">87.9</td></tr>
+      </table>
+    </div>
+    <div class="col">
+      <p style="margin:0 0 14px">Here the augmentation does <b>not</b> help, but the set cannot answer the question:</p>
+      <ul>
+        <li><b>95 % drones</b>, only <b>14 birds</b>: a 4-point F1 gap ≈ one bird crop</li>
+        <li>almost all crops are <b>32–48 px</b>, not 16–24 px</li>
+        <li>only 2 crops fall in the 16–24 px range</li>
+      </ul>
+      <p class="small muted" style="margin-top:8px">Next step: a test set of genuinely distant drones and birds at 8–24 px.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>10</span></div>
+</section>
+
+<!-- 11. Error analysis -->
+<section class="slide">
+  <div class="kicker">A closer look</div>
+  <h1>Ten most confident mistakes, with Grad-CAM</h1>
+  <img class="fig" src="../results/main/error_analysis/errors_resnet18_distance_seed0_bicubic_jpeg_16.png" alt="ten most confident mistakes at 16 px with Grad-CAM">
+  <div class="cap">Augmented ResNet-18 at 16 px (bicubic + JPEG). Top: input; bottom: Grad-CAM heat map.</div>
+  <div class="row" style="margin-top:18px; flex:none">
+    <div class="col"><p class="small" style="margin:0"><b>It looks at the object.</b> Small-size errors come from lost detail, not from the background: a seagull seen from below becomes a cross shape, like a quadcopter.</p></div>
+    <div class="col"><p class="small" style="margin:0"><b>The dataset's own edits cause errors:</b> pasted black squares, mosaic borders and colour shifts draw the heat away from the object.</p></div>
+    <div class="col"><p class="small" style="margin:0"><b>Some crops have no visible object</b> (a grey cloud, an almost black crop), so no classifier could get them right.</p></div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>11</span></div>
+</section>
+
+<!-- 12. Demo -->
+<section class="slide">
+  <div class="kicker">Live demo</div>
+  <h1>Upload a photo, then move the distance slider</h1>
+  <div class="row">
+    <div class="col" style="flex:1.5">
+      <img class="fig" src="../results/demo_screenshot.png" alt="demo screenshot" style="max-height:520px; object-fit:contain; object-position:left top; border:1px solid var(--line); border-radius:8px">
+    </div>
+    <div class="col">
+      <ul>
+        <li>Prediction with confidence</li>
+        <li>What the network sees at that size</li>
+        <li>Grad-CAM heat map</li>
+        <li>Size curve of <span class="aug">both</span> <span class="plain">models</span> for this photo</li>
+      </ul>
+      <p class="small muted" style="margin-top:14px">Here the plain model flips to "bird" at 12 px; the augmented one does not.</p>
+      <p class="small" style="margin-top:14px"><code>python -m demo.app</code><br>→ localhost:8000</p>
+    </div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>12</span></div>
+</section>
+
+<!-- 13. Limits and conclusion -->
+<section class="slide">
+  <div class="kicker">Limits, ethics and conclusion</div>
+  <h1>What we can and cannot claim</h1>
+  <div class="row">
+    <div class="col">
+      <h2>Limits</h2>
+      <ul class="small">
+        <li style="font-size:19px">Small objects are <b>synthetic</b>: real distance adds motion and atmospheric blur</li>
+        <li style="font-size:19px">Test set from only <b>4 scene groups</b></li>
+        <li style="font-size:19px">Mosaic frames may still leak a little</li>
+      </ul>
+      <h2 style="margin-top:14px">Ethics</h2>
+      <ul class="small">
+        <li style="font-size:19px">Public data only, no people, perception only</li>
+        <li style="font-size:19px"><b>No safety claim</b>: still wrong on ~1 crop in 6 at 16 px</li>
+      </ul>
+    </div>
+    <div class="col card" style="justify-content:center">
+      <p style="margin:0 0 16px; font-size:25px">A three-line augmentation turns <b>66.9 %</b> into <b class="aug">84.2 %</b> at 16 px, with no cost at full size.</p>
+      <p style="margin:0; font-size:21px">And the numbers are only trustworthy because we fixed the <b>labels</b> and <b>measured the split</b>.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Drone or Bird? · Mariah Habak</span><span>13</span></div>
+</section>
+
+<!-- 14. Questions -->
+<section class="slide title">
+  <div class="inner" style="padding-top:150px">
+    <h1>Thank you · Questions?</h1>
+    <div class="sub">github.com/mariahabak/dronedetection-</div>
+    <div class="who">Mariah Habak (273074)</div>
+  </div>
+</section>
+
+</body>
+</html>
