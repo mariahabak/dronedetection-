@@ -1,12 +1,14 @@
 # Drone or Bird? A size-aware classifier for small flying targets
 
-Mariah Habak (273074) · Master in AI, ESIB-USJ · Programming for AI and ML, 2026
+Mariah Habak (273074) · Master in AI, ESIB-USJ · Programming for AI and ML, 2026 · individual project (approved by the instructor)
 
 1. **Task:** an image crop of a flying object goes in, and **drone** or **bird** comes out.
 2. **Question:** how far can the target shrink before the model fails? Real drones and birds are tiny in a surveillance frame.
 3. **Twist (new method + new test):** a *distance augmentation* (downscale, blur, noise) at training time, and a **size curve** from full size down to 16 px.
 4. **Fair test:** the test sets are shrunk with *different* recipes than the augmentation. There is also a set of objects that are **naturally small** in the original frames.
 5. **Goal, written before the experiments:** at 16–24 px, the augmented ResNet-18 beats the plain ResNet-18 by **≥ 5 accuracy points** (mean of 3 seeds) and loses **≤ 1 point** at full size.
+
+![Demo: a test drone shrunk to 16 px is still called a drone. At 12 px the plain ResNet-18 drops below 0.5 and the augmented one does not.](results/demo_screenshot.png)
 
 ## Install
 
@@ -91,3 +93,7 @@ demo/         app.py + index.html (upload, box, distance slider, Grad-CAM, size 
 results/      data plots, tables, figures, error analysis
 report/       report.pdf
 ```
+
+## Licence
+
+Code: MIT (see `LICENSE`). Data: CC BY 4.0, by its authors (see `DATASHEET.md`). The data is not included in this repository.
