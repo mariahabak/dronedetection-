@@ -1,6 +1,6 @@
 # Drone or Bird? A size-aware classifier for small flying targets
 
-Mariah Habak (273074) · Master in AI, ESIB-USJ · Programming for AI and ML, 2026 · individual project (approved by the instructor)
+Mariah Habak (273074) · Master in AI, ESIB-USJ · Programming for AI and ML, 2026 · 
 
 1. **Task:** an image crop of a flying object goes in, and **drone** or **bird** comes out.
 2. **Question:** how far can the target shrink before the model fails? Real drones and birds are tiny in a surveillance frame.
