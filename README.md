@@ -22,8 +22,14 @@ python -m pytest -q                                     # 24 tests, ~15 s, no da
 
 ## Run
 
+**No dataset needed** for the tests and the demo: the two trained models are in the repository (`results/main/models/`), so after the install above you can go straight to `python -m demo.app --config configs/demo.json`.
+
+**Dataset** (only to rerun the data preparation and the experiments, ~1.1 GB): download the zip in a browser from
+[data.mendeley.com, direct link](https://data.mendeley.com/public-files/datasets/6ghdz52pd7/files/20ed32e1-7e9e-4177-a15d-87fae70770cf/file_downloaded)
+(dataset page: doi:[10.17632/6ghdz52pd7.5](https://doi.org/10.17632/6ghdz52pd7.5)) and unzip it into `data/raw/extracted/`. The Colab notebook does this automatically.
+
 ```bash
-# 1. data (once): download + unzip into data/raw/extracted  (link in DATASHEET.md, or the Colab notebook)
+# 1. data (once): the dataset unzipped into data/raw/extracted (see above)
 python -m dronebird.prepare_data --config configs/data.json   # boxes, groups, near-duplicates, split, crops
 python -m dronebird.plots        --config configs/data.json   # C2 plots -> results/data/
 python -m dronebird.label_audit make --config configs/data.json   # 200 crops to check by hand
